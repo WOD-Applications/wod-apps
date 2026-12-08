@@ -1,0 +1,17 @@
+{
+  "name": "wod-apps",
+  "private": true,
+  "workspaces": [
+    "WOD_Cam",
+    "WOD_Timer",
+    "packages/*"
+  ],
+  "scripts": {
+    "start:cam": "npm run start --workspace=wod-cam",
+    "start:timer": "npm run start --workspace=wod-timer",
+    "android:cam": "npm run android --workspace=wod-cam",
+    "android:timer": "npm run android --workspace=wod-timer",
+    "ios:cam": "npm run ios --workspace=wod-cam",
+    "ios:timer": "npm run ios --workspace=wod-timer"
+  }
+}

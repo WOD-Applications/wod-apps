@@ -1,0 +1,45 @@
+{
+  "expo": {
+    "name": "WOD Cam",
+    "slug": "wod-cam",
+    "version": "0.1.0",
+    "icon": "./assets/icon-camera.png",
+    "orientation": "default",
+    "userInterfaceStyle": "dark",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.wodcam.app",
+      "buildNumber": "2"
+    },
+    "android": {
+      "package": "com.wodcam.app",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/icon-camera.png",
+        "backgroundColor": "#171A1F"
+      },
+      "permissions": [
+        "CAMERA",
+        "RECORD_AUDIO"
+      ],
+      "versionCode": 2
+    },
+    "plugins": [
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Wod Cam a besoin de la cam\u00e9ra pour filmer votre WOD.",
+          "microphonePermission": "Wod Cam a besoin du micro pour enregistrer le son du WOD.",
+          "recordAudioAndroid": true
+        }
+      ],
+      [
+        "expo-media-library",
+        {
+          "photosPermission": "Wod Cam peut acc\u00e9der \u00e0 vos vid\u00e9os pour les enregistrer.",
+          "savePhotosPermission": "Wod Cam peut enregistrer la vid\u00e9o de votre WOD dans votre galerie.",
+          "isAccessMediaLocationEnabled": false
+        }
+      ]
+    ]
+  }
+}
