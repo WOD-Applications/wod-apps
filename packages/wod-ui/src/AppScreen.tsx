@@ -1,5 +1,5 @@
 import React, { ReactNode } from 'react';
-import { SafeAreaView, StyleProp, StyleSheet, Text, View, ViewStyle } from 'react-native';
+import { Linking, Pressable, SafeAreaView, StyleProp, StyleSheet, Text, View, ViewStyle } from 'react-native';
 import { AppBrand } from './AppBrand';
 import { COLORS } from './tokens';
 
@@ -24,7 +24,17 @@ export function AppScreen({ brand, version, action, footerNote, children, bodySt
       {!hideActionSlot && <View style={[styles.actionSlot, compact && styles.actionSlotCompact]}>{action}</View>}
       <View style={[styles.noteSlot, compact && styles.noteSlotCompact]}>{footerNote}</View>
       <View style={[styles.footer, compact && styles.footerCompact]}>
-        <Text style={styles.version}>Version {version}</Text>
+        <View style={styles.footerContent}>
+          <Text style={styles.version}>Version {version}</Text>
+          <Text style={styles.footerSeparator}>·</Text>
+          <Pressable
+            accessibilityRole="link"
+            accessibilityLabel="Politique de confidentialité"
+            onPress={() => { void Linking.openURL('https://wod-applications.github.io/wod-apps-privacy/privacy-policy.html').catch(() => undefined); }}
+          >
+            <Text style={styles.privacyLink}>Politique de confidentialité</Text>
+          </Pressable>
+        </View>
       </View>
     </SafeAreaView>
   );
@@ -41,5 +51,8 @@ const styles = StyleSheet.create({
   noteSlotCompact: { height: 0 },
   footer: { height: 48, alignItems: 'center', justifyContent: 'center', paddingBottom: 2 },
   footerCompact: { height: 30 },
+  footerContent: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 7 },
+  footerSeparator: { color: COLORS.muted, fontSize: 12 },
+  privacyLink: { color: COLORS.blue, fontSize: 12, textAlign: 'center', letterSpacing: 0.2 },
   version: { color: COLORS.muted, fontSize: 12, textAlign: 'center', letterSpacing: 0.4 },
 });
