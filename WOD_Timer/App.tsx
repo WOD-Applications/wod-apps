@@ -235,8 +235,10 @@ export default function App() {
       <AppScreen
         brand="WOD TIMER"
         version={APP_VERSION}
+        compact={landscape}
+        hideActionSlot={landscape}
         bodyStyle={styles.configShellBody}
-        action={<ActionButton title="CONTINUER" onPress={() => setScreen('ready')} />}
+        action={landscape ? null : <ActionButton title="CONTINUER" onPress={() => setScreen('ready')} />}
       >
         <StatusBar style="light" />
         <View style={[styles.configLayout, landscape && styles.configLayoutLandscape, compactConfig && styles.configLayoutCompact, compactConfig && landscape && styles.configLayoutCompactLandscape]}>
@@ -263,10 +265,20 @@ export default function App() {
                 onDecrease={() => { setPreset('custom'); setTotalRounds((v) => Math.max(1, v - 1)); }}
                 onIncrease={() => { setPreset('custom'); setTotalRounds((v) => Math.min(99, v + 1)); }} compact={compactConfig} />
             </View>
-            <View style={[styles.durationCard, landscape && styles.durationCardLandscape]}>
-              <Text style={styles.mutedLabel}>DURÉE TOTALE</Text>
-              <Text style={styles.durationValue}>{formatDuration(totalDuration)}</Text>
-            </View>
+            {landscape ? (
+              <View style={styles.landscapeAside}>
+                <View style={[styles.durationCard, styles.durationCardLandscape]}>
+                  <Text style={styles.mutedLabel}>DURÉE TOTALE</Text>
+                  <Text style={styles.durationValue}>{formatDuration(totalDuration)}</Text>
+                </View>
+                <ActionButton title="CONTINUER" onPress={() => setScreen('ready')} compact />
+              </View>
+            ) : (
+              <View style={styles.durationCard}>
+                <Text style={styles.mutedLabel}>DURÉE TOTALE</Text>
+                <Text style={styles.durationValue}>{formatDuration(totalDuration)}</Text>
+              </View>
+            )}
           </View>
         </View>
       </AppScreen>
@@ -373,7 +385,7 @@ const styles = StyleSheet.create({
   configLayout: { flex: 1, paddingHorizontal: 24, paddingVertical: 16, justifyContent: 'flex-start', gap: 24 },
   configLayoutLandscape: { paddingHorizontal: 32, paddingVertical: 6, gap: 8 },
   configLayoutCompact: { paddingTop: 16, paddingBottom: 8, gap: 8 },
-  configLayoutCompactLandscape: { paddingVertical: 0, gap: 4 },
+  configLayoutCompactLandscape: { paddingVertical: 0, gap: 12, justifyContent: 'center' },
   sectionHeading: { gap: 4 },
   sectionHeadingCompact: { gap: 2 },
   sectionHeadingLandscape: { width: '100%', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
@@ -387,7 +399,8 @@ const styles = StyleSheet.create({
   title: { color: COLORS.white, fontSize: 30, lineHeight: 36, fontWeight: '900', textTransform: 'uppercase' },
   titleCompact: { fontSize: 26, lineHeight: 32 },
   configBody: { gap: 18 },
-  configBodyLandscape: { flexDirection: 'row', alignItems: 'center', gap: 20 },
+  configBodyLandscape: { flexDirection: 'row', alignItems: 'center', gap: 16 },
+  landscapeAside: { flex: 1, alignItems: 'stretch', justifyContent: 'center', gap: 12 },
   configBodyCompact: { gap: 10 },
   settingsCard: { backgroundColor: COLORS.panel, borderRadius: 18, paddingHorizontal: 18, paddingVertical: 6 },
   settingsCardLandscape: { flex: 2, paddingHorizontal: 12, paddingVertical: 2 },
