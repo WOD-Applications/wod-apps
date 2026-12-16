@@ -4,6 +4,7 @@ import { ActionButton, AppBrand, AppScreen, COLORS, formatDuration, Panel, Selec
 import { useKeepAwake } from 'expo-keep-awake';
 import { setAudioModeAsync, useAudioPlayer } from 'expo-audio';
 import Constants from 'expo-constants';
+import { getNextPhase, getWorkoutDuration, type Phase } from './src/workoutTiming';
 import React, { useEffect, useRef, useState } from 'react';
 import {
   Pressable,
@@ -14,21 +15,7 @@ import {
 } from 'react-native';
 
 type Screen = 'config' | 'ready' | 'timer' | 'done';
-type Phase = 'start' | 'effort' | 'rest';
 type Preset = 'tabata' | 'emom' | 'custom';
-
-function getNextPhase(
-  phase: Phase,
-  round: number,
-  effortSeconds: number,
-  restSeconds: number,
-  totalRounds: number,
-): { phase: Phase; round: number; durationSeconds: number } | null {
-  if (phase === 'start') return { phase: 'effort', round, durationSeconds: effortSeconds };
-  if (phase === 'effort' && restSeconds > 0) return { phase: 'rest', round, durationSeconds: restSeconds };
-  if (round < totalRounds) return { phase: 'effort', round: round + 1, durationSeconds: effortSeconds };
-  return null;
-}
 
 const APP_VERSION = Constants.expoConfig?.version ?? '1.0.0';
 const READY_COUNTDOWN_SECONDS = 10;
@@ -112,7 +99,8 @@ export default function App() {
   const phaseDeadlineMs = useRef<number | null>(null);
   const pausedRemainingMs = useRef<number | null>(null);
 
-  const totalDuration = READY_COUNTDOWN_SECONDS + totalRounds * effortSeconds + Math.max(0, totalRounds - 1) * restSeconds;
+  const includeFinalRest = preset === 'tabata';
+  const totalDuration = getWorkoutDuration(effortSeconds, restSeconds, totalRounds, includeFinalRest);
   const phaseTint = phase === 'start' ? COLORS.orange : phase === 'rest' ? COLORS.blue : COLORS.green;
 
   function playCue(player: typeof countdownPlayer) {
@@ -188,7 +176,7 @@ export default function App() {
       let phaseChanged = false;
 
       while (deadline <= now) {
-        const next = getNextPhase(currentPhase, currentRound, effortSeconds, restSeconds, totalRounds);
+        const next = getNextPhase(currentPhase, currentRound, effortSeconds, restSeconds, totalRounds, includeFinalRest);
         if (!next) {
           phaseDeadlineMs.current = null;
           pausedRemainingMs.current = null;
@@ -216,7 +204,7 @@ export default function App() {
     }, 100);
 
     return () => clearInterval(timer);
-  }, [screen, paused, effortSeconds, restSeconds, totalRounds, phasePlayer]);
+  }, [screen, paused, effortSeconds, restSeconds, totalRounds, includeFinalRest, phasePlayer]);
 
   if (screen === 'config') {
     return (
