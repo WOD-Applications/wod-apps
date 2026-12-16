@@ -1,5 +1,5 @@
 import { CameraView, useCameraPermissions, useMicrophonePermissions } from 'expo-camera';
-import { ActionButton as PrimaryButton, AppBrand, AppScreen, COLORS, formatDuration } from '@wod/ui';
+import { ActionButton as PrimaryButton, AppBrand, AppScreen, COLORS, formatDuration, Panel, SelectionButton, StepButton } from '@wod/ui';
 import Constants from 'expo-constants';
 import { useKeepAwake } from 'expo-keep-awake';
 import * as MediaLibrary from 'expo-media-library/legacy';
@@ -205,7 +205,7 @@ export default function App() {
             <Text style={styles.title}>CONFIGURATION</Text>
           </View>
 
-          <View style={styles.card}>
+          <Panel>
             <View style={styles.cardHeadingRow}>
               <View>
                 <Text style={styles.cardTitle}>Time cap</Text>
@@ -213,16 +213,12 @@ export default function App() {
             </View>
 
             <View style={styles.capDisplay}>
-              <Pressable accessibilityLabel="Réduire le time cap de 30 secondes" onPress={() => adjustCap(-30)} style={styles.stepButton}>
-                <Text style={styles.stepButtonText}>−</Text>
-              </Pressable>
+              <StepButton direction="decrease" accessibilityLabel="Réduire le time cap de 30 secondes" onPress={() => adjustCap(-30)} />
               <View style={styles.capTimeWrap}>
                 <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={styles.capTime}>{formatTime(timeCap)}</Text>
                 <Text style={styles.capUnit}>MIN : SEC</Text>
               </View>
-              <Pressable accessibilityLabel="Augmenter le time cap de 30 secondes" onPress={() => adjustCap(30)} style={styles.stepButton}>
-                <Text style={styles.stepButtonText}>+</Text>
-              </Pressable>
+              <StepButton direction="increase" accessibilityLabel="Augmenter le time cap de 30 secondes" onPress={() => adjustCap(30)} />
             </View>
 
             <Text style={styles.sectionLabel}>TEMPS COURANTS</Text>
@@ -230,31 +226,28 @@ export default function App() {
               {PRESETS.map((minutes) => {
                 const selected = timeCap === minutes * 60;
                 return (
-                  <Pressable
-                    key={minutes}
-                    onPress={() => setTimeCap(minutes * 60)}
-                    style={[styles.presetButton, selected && styles.presetSelected]}
-                  >
+                  <SelectionButton key={minutes} selected={selected} variant="filled"
+                    onPress={() => setTimeCap(minutes * 60)}>
                     <Text style={[styles.presetText, selected && styles.presetSelectedText]}>{minutes}′</Text>
-                  </Pressable>
+                  </SelectionButton>
                 );
               })}
             </View>
-          </View>
+          </Panel>
 
-          <View style={styles.cameraChoiceRow}>
+          <Panel style={styles.cameraChoiceRow}>
             <Text style={styles.sectionLabel}>CAMÉRA</Text>
             <View style={styles.cameraChoiceButtons}>
               {([
                 ['back', 'ARRIÈRE'],
                 ['front', 'SELFIE'],
               ] as const).map(([side, label]) => (
-                <Pressable key={side} onPress={() => setFacing(side)} style={[styles.cameraChoice, facing === side && styles.cameraChoiceSelected]}>
+                <SelectionButton key={side} selected={facing === side} variant="raised" onPress={() => setFacing(side)}>
                   <Text style={[styles.cameraChoiceText, facing === side && styles.cameraChoiceTextSelected]}>{label}</Text>
-                </Pressable>
+                </SelectionButton>
               ))}
             </View>
-          </View>
+          </Panel>
 
           {cameraError ? <Text style={styles.errorText}>{cameraError}</Text> : null}
         </View>
@@ -382,25 +375,18 @@ const styles = StyleSheet.create({
   introBlock: { marginBottom: 10 },
   title: { color: COLORS.white, fontSize: 25, lineHeight: 30, fontWeight: '900', letterSpacing: 0 },
   bodyCopy: { color: COLORS.muted, fontSize: 14, lineHeight: 21, marginTop: 12 },
-  card: { backgroundColor: COLORS.panel, borderRadius: 16, padding: 14, borderWidth: 1, borderColor: '#30363F' },
   cardHeadingRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   cardTitle: { color: COLORS.white, fontSize: 18, fontWeight: '800' },
   capDisplay: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 8, marginBottom: 10 },
   capTimeWrap: { alignItems: 'center', flex: 1 },
   capTime: { color: COLORS.white, fontSize: 38, flexShrink: 1, fontWeight: '800', letterSpacing: 1, fontVariant: ['tabular-nums'] },
   capUnit: { color: COLORS.muted, fontSize: 9, fontWeight: '800', letterSpacing: 1.6, marginTop: 2 },
-  stepButton: { width: 40, height: 40, borderRadius: 12, borderWidth: 1.5, borderColor: COLORS.muted, alignItems: 'center', justifyContent: 'center' },
-  stepButtonText: { color: COLORS.white, fontSize: 25, lineHeight: 28, fontWeight: '500' },
   sectionLabel: { color: COLORS.muted, fontSize: 9, letterSpacing: 1.3, fontWeight: '800', marginBottom: 6 },
   presetGrid: { flexDirection: 'row', gap: 10 },
-  presetButton: { flex: 1, minHeight: 50, alignItems: 'center', justifyContent: 'center', borderRadius: 13, borderWidth: 1.5, borderColor: COLORS.track, paddingHorizontal: 12, paddingVertical: 6 },
-  presetSelected: { backgroundColor: COLORS.green, borderColor: COLORS.green },
   presetText: { color: COLORS.muted, fontSize: 18, fontWeight: '900', letterSpacing: 0.6 },
   presetSelectedText: { color: COLORS.background },
-  cameraChoiceRow: { marginTop: 10, marginBottom: 10, padding: 14, backgroundColor: COLORS.panel, borderRadius: 16, borderWidth: 1, borderColor: '#30363F' },
+  cameraChoiceRow: { marginTop: 10, marginBottom: 10 },
   cameraChoiceButtons: { flexDirection: 'row', gap: 8 },
-  cameraChoice: { flex: 1, height: 44, alignItems: 'center', justifyContent: 'center', borderRadius: 10, borderWidth: 1, borderColor: COLORS.track, backgroundColor: COLORS.raised },
-  cameraChoiceSelected: { borderColor: COLORS.green, backgroundColor: '#27372E' },
   cameraChoiceText: { color: COLORS.muted, fontSize: 10, fontWeight: '800', letterSpacing: 1 },
   cameraChoiceTextSelected: { color: COLORS.green },
   footerNote: { color: COLORS.muted, fontSize: 10, textAlign: 'center', letterSpacing: 0.4, marginTop: 8 },

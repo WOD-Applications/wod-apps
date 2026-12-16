@@ -1,5 +1,5 @@
 import { StatusBar } from 'expo-status-bar';
-import { ActionButton, AppBrand, AppScreen, COLORS, formatDuration } from '@wod/ui';
+import { ActionButton, AppBrand, AppScreen, COLORS, formatDuration, Panel, SelectionButton, StepButton } from '@wod/ui';
 import { useKeepAwake } from 'expo-keep-awake';
 import { setAudioModeAsync, useAudioPlayer } from 'expo-audio';
 import Constants from 'expo-constants';
@@ -58,13 +58,9 @@ function Stepper({
     <View style={[styles.stepperRow, compact && styles.stepperRowCompact]}>
       <Text style={[styles.stepperLabel, { color: tint }]}>{label}</Text>
       <View style={styles.stepperControls}>
-        <Pressable accessibilityLabel={`Diminuer ${label}`} onPress={onDecrease} style={styles.stepButton}>
-          <Text style={styles.stepButtonText}>−</Text>
-        </Pressable>
+        <StepButton direction="decrease" accessibilityLabel={`Diminuer ${label}`} onPress={onDecrease} />
         <Text style={[styles.stepperValue, { color: tint }]}>{value} {unit}</Text>
-        <Pressable accessibilityLabel={`Augmenter ${label}`} onPress={onIncrease} style={styles.stepButton}>
-          <Text style={styles.stepButtonText}>+</Text>
-        </Pressable>
+        <StepButton direction="increase" accessibilityLabel={`Augmenter ${label}`} onPress={onIncrease} />
       </View>
     </View>
   );
@@ -86,20 +82,11 @@ function PresetButton({
   compact?: boolean;
 }) {
   return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityState={{ selected }}
-      onPress={onPress}
-      style={({ pressed }) => [
-        styles.presetButton,
-        compact && styles.presetCompact,
-        { borderColor: selected ? color : COLORS.track, backgroundColor: selected ? `${color}20` : COLORS.panel },
-        pressed && styles.pressed,
-      ]}
-    >
+    <SelectionButton selected={selected} color={color} onPress={onPress}
+      style={[styles.presetButton, compact && styles.presetCompact]}>
       <Text style={[styles.presetTitle, { color }]}>{title}</Text>
       <Text style={styles.presetDetail}>{detail}</Text>
-    </Pressable>
+    </SelectionButton>
   );
 }
 
@@ -252,7 +239,7 @@ export default function App() {
             </View>
           </View>
           <View style={[styles.configBody, landscape && styles.configBodyLandscape, compactConfig && styles.configBodyCompact]}>
-            <View style={[styles.settingsCard, landscape && styles.settingsCardLandscape, compactConfig && styles.settingsCardCompact]}>
+            <Panel variant="plain" style={[landscape && styles.settingsCardLandscape, compactConfig && styles.settingsCardCompact]}>
               <Stepper label="EFFORT" value={effortSeconds} unit="s" tint={COLORS.green}
                 onDecrease={() => { setPreset('custom'); setEffortSeconds((v) => Math.max(5, v - 5)); }}
                 onIncrease={() => { setPreset('custom'); setEffortSeconds((v) => Math.min(300, v + 5)); }} compact={compactConfig} />
@@ -264,7 +251,7 @@ export default function App() {
               <Stepper label="NOMBRE DE TOURS" value={totalRounds} unit="" tint={COLORS.white}
                 onDecrease={() => { setPreset('custom'); setTotalRounds((v) => Math.max(1, v - 1)); }}
                 onIncrease={() => { setPreset('custom'); setTotalRounds((v) => Math.min(99, v + 1)); }} compact={compactConfig} />
-            </View>
+            </Panel>
             {landscape ? (
               <View style={styles.landscapeAside}>
                 <View style={[styles.durationCard, styles.durationCardLandscape]}>
@@ -391,7 +378,7 @@ const styles = StyleSheet.create({
   sectionHeadingLandscape: { width: '100%', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   presetRow: { flexDirection: 'row', gap: 10, marginTop: 10 },
   presetRowLandscape: { flex: 1, marginTop: 0, marginLeft: 16 },
-  presetButton: { flex: 1, minHeight: 62, paddingHorizontal: 12, paddingVertical: 8, borderRadius: 13, borderWidth: 1.5, justifyContent: 'center', gap: 3 },
+  presetButton: { minHeight: 62, paddingVertical: 8, alignItems: 'flex-start', gap: 3 },
   presetCompact: { minHeight: 50, paddingHorizontal: 8, paddingVertical: 5 },
   presetTitle: { fontSize: 14, fontWeight: '900', letterSpacing: 0.6 },
   presetDetail: { color: COLORS.muted, fontSize: 10, fontWeight: '700' },
@@ -402,22 +389,18 @@ const styles = StyleSheet.create({
   configBodyLandscape: { flexDirection: 'row', alignItems: 'center', gap: 16 },
   landscapeAside: { flex: 1, alignItems: 'stretch', justifyContent: 'center', gap: 12 },
   configBodyCompact: { gap: 10 },
-  settingsCard: { backgroundColor: COLORS.panel, borderRadius: 18, paddingHorizontal: 18, paddingVertical: 6 },
   settingsCardLandscape: { flex: 2, paddingHorizontal: 12, paddingVertical: 2 },
   settingsCardCompact: { paddingVertical: 2 },
   stepperRow: { minHeight: 56, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
   stepperRowCompact: { minHeight: 42 },
   stepperLabel: { fontSize: 13, fontWeight: '900', letterSpacing: 0.6, flex: 1 },
   stepperControls: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  stepButton: { width: 40, height: 40, borderRadius: 12, borderWidth: 1.5, borderColor: COLORS.muted, alignItems: 'center', justifyContent: 'center' },
-  stepButtonText: { color: COLORS.white, fontSize: 25, lineHeight: 28, fontWeight: '500' },
   stepperValue: { minWidth: 58, textAlign: 'center', fontSize: 20, fontWeight: '900' },
   divider: { height: 1, backgroundColor: COLORS.track },
   durationCard: { alignItems: 'center', paddingVertical: 2 },
   durationCardLandscape: { minWidth: 100 },
   mutedLabel: { color: COLORS.muted, fontSize: 12, fontWeight: '800', letterSpacing: 1.2 },
   durationValue: { color: COLORS.white, fontSize: 34, fontWeight: '900', marginTop: 2 },
-  pressed: { opacity: 0.75 },
   centerPage: { alignItems: 'center', justifyContent: 'space-evenly' },
   readyMain: { alignItems: 'center', gap: 8 },
   readyNumber: { color: COLORS.orange, fontSize: 112, lineHeight: 120, fontWeight: '900', fontVariant: ['tabular-nums'] },
