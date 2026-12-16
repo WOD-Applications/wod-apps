@@ -1,0 +1,20 @@
+# Changelog — WOD Cam
+
+Les changements importants de WOD Cam sont consignés ici, par version.
+
+## [0.2.0] — En préparation
+
+### Ajouté
+- Interface en français et en anglais selon la langue du téléphone, avec l’anglais par défaut.
+
+### Modifié
+- Boutons de réglage, sélections et cartes partagés avec WOD Timer.
+- Gestion des zones sûres avec `react-native-safe-area-context`, y compris sur la prévisualisation caméra.
+
+## [0.1.0]
+
+### Ajouté
+- Configuration du time cap et choix de la caméra arrière ou selfie.
+- Présentation filmée, décompte de départ et chronomètre pendant le WOD.
+- Enregistrement de la vidéo dans la galerie.
+- Icône WOD Cam et lien vers la politique de confidentialité.

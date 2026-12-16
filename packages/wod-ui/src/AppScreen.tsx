@@ -1,6 +1,7 @@
 import React, { ReactNode } from 'react';
 import { Linking, Pressable, StyleProp, StyleSheet, Text, View, ViewStyle } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useTranslations } from './LocaleProvider';
 import { AppBrand } from './AppBrand';
 import { COLORS } from './tokens';
 
@@ -16,6 +17,7 @@ type AppScreenProps = {
 };
 
 export function AppScreen({ brand, version, action, footerNote, children, bodyStyle, compact = false, hideActionSlot = false }: AppScreenProps) {
+  const t = useTranslations();
   return (
     <SafeAreaView style={styles.root}>
       <View style={[styles.header, compact && styles.headerCompact]}>
@@ -26,14 +28,14 @@ export function AppScreen({ brand, version, action, footerNote, children, bodySt
       <View style={[styles.noteSlot, compact && styles.noteSlotCompact]}>{footerNote}</View>
       <View style={[styles.footer, compact && styles.footerCompact]}>
         <View style={styles.footerContent}>
-          <Text style={styles.version}>Version {version}</Text>
+          <Text style={styles.version}>{t('common.version', { version })}</Text>
           <Text style={styles.footerSeparator}>·</Text>
           <Pressable
             accessibilityRole="link"
-            accessibilityLabel="Politique de confidentialité"
+            accessibilityLabel={t('common.privacy')}
             onPress={() => { void Linking.openURL('https://wod-applications.github.io/wod-apps-privacy/privacy-policy.html').catch(() => undefined); }}
           >
-            <Text style={styles.privacyLink}>Politique de confidentialité</Text>
+            <Text style={styles.privacyLink}>{t('common.privacy')}</Text>
           </Pressable>
         </View>
       </View>

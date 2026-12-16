@@ -1,6 +1,6 @@
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { ActionButton, AppBrand, AppScreen, COLORS, formatDuration, Panel, SelectionButton, StepButton } from '@wod/ui';
+import { ActionButton, AppBrand, AppScreen, COLORS, formatDuration, Panel, SelectionButton, StepButton, useTranslations } from '@wod/ui';
 import { useKeepAwake } from 'expo-keep-awake';
 import { setAudioModeAsync, useAudioPlayer } from 'expo-audio';
 import Constants from 'expo-constants';
@@ -42,13 +42,14 @@ function Stepper({
   onIncrease: () => void;
   compact?: boolean;
 }) {
+  const t = useTranslations();
   return (
     <View style={[styles.stepperRow, compact && styles.stepperRowCompact]}>
       <Text style={[styles.stepperLabel, { color: tint }]}>{label}</Text>
       <View style={styles.stepperControls}>
-        <StepButton direction="decrease" accessibilityLabel={`Diminuer ${label}`} onPress={onDecrease} />
+        <StepButton direction="decrease" accessibilityLabel={t('common.decrease', { label })} onPress={onDecrease} />
         <Text style={[styles.stepperValue, { color: tint }]}>{value} {unit}</Text>
-        <StepButton direction="increase" accessibilityLabel={`Augmenter ${label}`} onPress={onIncrease} />
+        <StepButton direction="increase" accessibilityLabel={t('common.increase', { label })} onPress={onIncrease} />
       </View>
     </View>
   );
@@ -79,6 +80,7 @@ function PresetButton({
 }
 
 export default function App() {
+  const t = useTranslations();
   const { width, height } = useWindowDimensions();
   const landscape = width > height;
   const compactConfig = landscape || height < 700;
@@ -214,44 +216,44 @@ export default function App() {
         compact={landscape}
         hideActionSlot={landscape}
         bodyStyle={styles.configShellBody}
-        action={landscape ? null : <ActionButton title="CONTINUER" onPress={() => setScreen('ready')} />}
+        action={landscape ? null : <ActionButton title={t('common.continue')} onPress={() => setScreen('ready')} />}
       >
         <StatusBar style="light" />
         <View style={[styles.configLayout, landscape && styles.configLayoutLandscape, compactConfig && styles.configLayoutCompact, compactConfig && landscape && styles.configLayoutCompactLandscape]}>
           <View style={[styles.sectionHeading, landscape && styles.sectionHeadingLandscape, compactConfig && styles.sectionHeadingCompact]}>
-            <Text style={[styles.title, compactConfig && styles.titleCompact]}>Configuration</Text>
+            <Text style={[styles.title, compactConfig && styles.titleCompact]}>{t('common.configure')}</Text>
             <View style={[styles.presetRow, landscape && styles.presetRowLandscape]}>
-              <PresetButton title="TABATA" detail="20 s / 10 s · 8 tours" color={COLORS.green}
+              <PresetButton title="TABATA" detail={t('timer.tabataDetail')} color={COLORS.green}
                 selected={preset === 'tabata'} onPress={() => applyPreset('tabata')} compact={compactConfig} />
-              <PresetButton title="EMOM" detail="60 s · 10 tours" color={COLORS.green}
+              <PresetButton title="EMOM" detail={t('timer.emomDetail')} color={COLORS.green}
                 selected={preset === 'emom'} onPress={() => applyPreset('emom')} compact={compactConfig} />
             </View>
           </View>
           <View style={[styles.configBody, landscape && styles.configBodyLandscape, compactConfig && styles.configBodyCompact]}>
             <Panel variant="plain" style={[landscape && styles.settingsCardLandscape, compactConfig && styles.settingsCardCompact]}>
-              <Stepper label="EFFORT" value={effortSeconds} unit="s" tint={COLORS.green}
+              <Stepper label={t('timer.effort')} value={effortSeconds} unit="s" tint={COLORS.green}
                 onDecrease={() => { setPreset('custom'); setEffortSeconds((v) => Math.max(5, v - 5)); }}
                 onIncrease={() => { setPreset('custom'); setEffortSeconds((v) => Math.min(300, v + 5)); }} compact={compactConfig} />
               <View style={styles.divider} />
-              <Stepper label="REPOS" value={restSeconds} unit="s" tint={COLORS.blue}
+              <Stepper label={t('timer.rest')} value={restSeconds} unit="s" tint={COLORS.blue}
                 onDecrease={() => { setPreset('custom'); setRestSeconds((v) => Math.max(0, v - 5)); }}
                 onIncrease={() => { setPreset('custom'); setRestSeconds((v) => Math.min(300, v + 5)); }} compact={compactConfig} />
               <View style={styles.divider} />
-              <Stepper label="NOMBRE DE TOURS" value={totalRounds} unit="" tint={COLORS.white}
+              <Stepper label={t('timer.rounds')} value={totalRounds} unit="" tint={COLORS.white}
                 onDecrease={() => { setPreset('custom'); setTotalRounds((v) => Math.max(1, v - 1)); }}
                 onIncrease={() => { setPreset('custom'); setTotalRounds((v) => Math.min(99, v + 1)); }} compact={compactConfig} />
             </Panel>
             {landscape ? (
               <View style={styles.landscapeAside}>
                 <View style={[styles.durationCard, styles.durationCardLandscape]}>
-                  <Text style={styles.mutedLabel}>DURÉE TOTALE</Text>
+                  <Text style={styles.mutedLabel}>{t('timer.total')}</Text>
                   <Text style={styles.durationValue}>{formatDuration(totalDuration)}</Text>
                 </View>
-                <ActionButton title="CONTINUER" onPress={() => setScreen('ready')} compact />
+                <ActionButton title={t('common.continue')} onPress={() => setScreen('ready')} compact />
               </View>
             ) : (
               <View style={styles.durationCard}>
-                <Text style={styles.mutedLabel}>DURÉE TOTALE</Text>
+                <Text style={styles.mutedLabel}>{t('timer.total')}</Text>
                 <Text style={styles.durationValue}>{formatDuration(totalDuration)}</Text>
               </View>
             )}
@@ -275,20 +277,20 @@ export default function App() {
       {screen === 'ready' && (
         <View style={[styles.page, styles.centerPage, landscape && styles.readyLandscape]}>
           <View style={styles.readyMain}>
-            <Text style={styles.kicker}>{preset === 'tabata' ? 'SÉANCE TABATA' : preset === 'emom' ? 'SÉANCE EMOM' : 'SÉANCE PERSONNALISÉE'}</Text>
-            <Text style={styles.title}>Prêt ?</Text>
+            <Text style={styles.kicker}>{preset === 'tabata' ? t('timer.tabata') : preset === 'emom' ? t('timer.emom') : t('timer.custom')}</Text>
+            <Text style={styles.title}>{t('timer.ready')}</Text>
             <Text style={styles.readyNumber}>10</Text>
-            <Text style={styles.mutedLabel}>SECONDES AVANT LE DÉPART</Text>
+            <Text style={styles.mutedLabel}>{t('timer.secondsBefore')}</Text>
           </View>
           <View style={[styles.summaryRow, landscape && styles.summaryColumn]}>
-            <SummaryItem value={`${effortSeconds} s`} label="EFFORT" tint={COLORS.green} />
-            <SummaryItem value={`${restSeconds} s`} label="REPOS" tint={COLORS.blue} />
-            <SummaryItem value={`${totalRounds}`} label="TOURS" />
+            <SummaryItem value={`${effortSeconds} s`} label={t('timer.effort')} tint={COLORS.green} />
+            <SummaryItem value={`${restSeconds} s`} label={t('timer.rest')} tint={COLORS.blue} />
+            <SummaryItem value={`${totalRounds}`} label={t('timer.roundsShort')} />
           </View>
           <View style={landscape ? styles.readyCta : styles.fullCta}>
-            <ActionButton title="DÉMARRER" onPress={startWorkout} color={COLORS.orange} />
+            <ActionButton title={t('timer.start')} onPress={startWorkout} color={COLORS.orange} />
             <Pressable onPress={() => setScreen('config')} style={styles.textButton}>
-              <Text style={styles.secondaryText}>RETOUR AUX RÉGLAGES</Text>
+              <Text style={styles.secondaryText}>{t('timer.settings')}</Text>
             </Pressable>
           </View>
         </View>
@@ -298,14 +300,14 @@ export default function App() {
         <View style={[styles.page, styles.timerPage, landscape && styles.timerPageLandscape]}>
           <View style={[styles.timerCenter, landscape && styles.timerCenterLandscape]}>
             <Text style={[styles.phaseLabel, { color: phaseTint }]}>
-              {phase === 'start' ? 'PRÊT ?' : phase === 'effort' ? 'EFFORT' : 'REPOS'}
+              {phase === 'start' ? t('timer.ready') : phase === 'effort' ? t('timer.effort') : t('timer.rest')}
             </Text>
             <View style={[styles.timerRing, { borderColor: phaseTint }, landscape && styles.timerRingLandscape]}>
               <Text style={[styles.timerDigits, landscape && styles.timerDigitsLandscape]}>
                 {phase === 'start' ? secondsLeft.toString().padStart(2, '0') : formatDuration(secondsLeft)}
               </Text>
             </View>
-            <Text style={styles.roundText}>TOUR {round} / {totalRounds}</Text>
+            <Text style={styles.roundText}>{t('timer.round', { round, total: totalRounds })}</Text>
             <View style={styles.dotsRow}>
               {Array.from({ length: Math.min(totalRounds, 12) }).map((_, index) => (
                 <View key={index} style={[styles.dot, index < round && { backgroundColor: phaseTint }]} />
@@ -313,9 +315,9 @@ export default function App() {
             </View>
           </View>
           <View style={[styles.timerControls, landscape && styles.timerControlsLandscape]}>
-            <ActionButton title={paused ? 'REPRENDRE' : 'PAUSE'} onPress={togglePaused} outline compact={landscape} />
+            <ActionButton title={paused ? t('timer.resume') : t('timer.pause')} onPress={togglePaused} outline compact={landscape} />
             <Pressable onPress={() => { setPaused(false); setScreen('done'); }} style={styles.textButton}>
-              <Text style={styles.secondaryText}>TERMINER</Text>
+              <Text style={styles.secondaryText}>{t('common.finish')}</Text>
             </Pressable>
           </View>
         </View>
@@ -325,17 +327,17 @@ export default function App() {
         <View style={[styles.page, styles.centerPage, landscape && styles.doneLandscape]}>
           <View style={styles.doneMain}>
             <Text style={styles.checkmark}>✓</Text>
-            <Text style={styles.title}>Séance terminée</Text>
-            <Text style={styles.subtitle}>Beau travail !</Text>
+            <Text style={styles.title}>{t('timer.done')}</Text>
+            <Text style={styles.subtitle}>{t('timer.good')}</Text>
           </View>
           <View style={[styles.resultRow, landscape && styles.resultColumn]}>
-            <SummaryItem value={`${totalRounds}`} label="TOURS" />
-            <SummaryItem value={formatDuration(totalDuration)} label="DURÉE TOTALE" />
+            <SummaryItem value={`${totalRounds}`} label={t('timer.roundsShort')} />
+            <SummaryItem value={formatDuration(totalDuration)} label={t('timer.total')} />
           </View>
           <View style={landscape ? styles.doneCta : styles.fullCta}>
-            <ActionButton title="RECOMMENCER" onPress={startWorkout} color={COLORS.orange} />
+            <ActionButton title={t('timer.again')} onPress={startWorkout} color={COLORS.orange} />
             <Pressable onPress={() => setScreen('config')} style={styles.textButton}>
-              <Text style={styles.secondaryText}>RETOUR AUX RÉGLAGES</Text>
+              <Text style={styles.secondaryText}>{t('timer.settings')}</Text>
             </Pressable>
           </View>
         </View>

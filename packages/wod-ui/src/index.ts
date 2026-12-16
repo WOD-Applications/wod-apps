@@ -7,3 +7,5 @@ export type { DurationRounding } from './formatDuration';
 export { StepButton } from './StepButton';
 export { SelectionButton } from './SelectionButton';
 export { Panel } from './Panel';
+export { LocaleProvider, useTranslations } from './LocaleProvider';
+export type { MessageKey } from './messages';

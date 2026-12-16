@@ -1,5 +1,5 @@
 import { CameraView, useCameraPermissions, useMicrophonePermissions } from 'expo-camera';
-import { ActionButton as PrimaryButton, AppBrand, AppScreen, COLORS, formatDuration, Panel, SelectionButton, StepButton } from '@wod/ui';
+import { ActionButton as PrimaryButton, AppBrand, AppScreen, COLORS, formatDuration, Panel, SelectionButton, StepButton, useTranslations, type MessageKey } from '@wod/ui';
 import Constants from 'expo-constants';
 import { useKeepAwake } from 'expo-keep-awake';
 import * as MediaLibrary from 'expo-media-library/legacy';
@@ -38,6 +38,7 @@ function AppHeader() {
 }
 
 export default function App() {
+  const t = useTranslations();
   const [screen, setScreen] = useState<Screen>('setup');
   const [timeCap, setTimeCap] = useState(12 * 60);
   const [remaining, setRemaining] = useState(12 * 60);
@@ -47,8 +48,8 @@ export default function App() {
   const [permission, requestPermission] = useCameraPermissions();
   const [microphonePermission, requestMicrophonePermission] = useMicrophonePermissions();
   const [recordingReady, setRecordingReady] = useState(false);
-  const [saveMessage, setSaveMessage] = useState('');
-  const [cameraError, setCameraError] = useState('');
+  const [saveMessage, setSaveMessage] = useState<MessageKey | null>(null);
+  const [cameraError, setCameraError] = useState<MessageKey | null>(null);
 
   const cameraRef = useRef<CameraView | null>(null);
   const recordingStarted = useRef(false);
@@ -61,18 +62,18 @@ export default function App() {
   useEffect(() => { timeCapRef.current = timeCap; }, [timeCap]);
 
   const goToCamera = useCallback(async () => {
-    setCameraError('');
+    setCameraError(null);
     if (!permission?.granted) {
       const response = await requestPermission();
       if (!response.granted) {
-        setCameraError('Autorise la caméra dans les réglages de ton téléphone pour filmer ton WOD.');
+        setCameraError('cam.cameraPermission');
         return;
       }
     }
     if (!microphonePermission?.granted) {
       const response = await requestMicrophonePermission();
       if (!response.granted) {
-        setCameraError('Autorise le micro pour enregistrer ta présentation et le son du WOD.');
+        setCameraError('cam.micPermission');
         return;
       }
     }
@@ -90,16 +91,16 @@ export default function App() {
     setScreen('saving');
     try {
       const result = await recordingResult.current;
-      if (!result?.uri) throw new Error('La vidéo n’a pas pu être finalisée.');
+      if (!result?.uri) throw new Error('Video unavailable');
       const permissionResult = await MediaLibrary.requestPermissionsAsync(true, ['video']);
       if (!permissionResult.granted) {
-        setSaveMessage('La vidéo est prête, mais l’accès à la galerie a été refusé. Autorise l’ajout de vidéos dans les réglages pour la conserver.');
+        setSaveMessage('cam.galleryDenied');
       } else {
         await MediaLibrary.saveToLibraryAsync(result.uri);
-        setSaveMessage('Ta vidéo a été enregistrée dans Photos / Galerie.');
+        setSaveMessage('cam.saved');
       }
-    } catch (error) {
-      setSaveMessage(error instanceof Error ? error.message : 'Impossible d’enregistrer la vidéo.');
+    } catch {
+      setSaveMessage('cam.saveError');
     }
     setScreen('done');
   }, []);
@@ -114,11 +115,11 @@ export default function App() {
   const leaveCamera = () => {
     if (recordingStarted.current && !recordingStopped.current) {
       Alert.alert(
-        'Terminer la vidéo ?',
-        'La présentation et les images déjà filmées seront enregistrées dans ta galerie.',
+        t('cam.finishQuestion'),
+        t('cam.finishDescription'),
         [
-          { text: 'Continuer', style: 'cancel' },
-          { text: 'Terminer & enregistrer', onPress: stopRecording },
+          { text: t('cam.keepGoing'), style: 'cancel' },
+          { text: t('cam.finishSave'), onPress: stopRecording },
         ],
       );
     } else {
@@ -130,8 +131,8 @@ export default function App() {
     if (recordingStarted.current || !cameraRef.current) return;
     recordingStarted.current = true;
     setRecordingReady(true);
-    recordingResult.current = cameraRef.current.recordAsync().catch((error: unknown) => {
-      setCameraError(error instanceof Error ? error.message : 'La caméra n’a pas pu démarrer.');
+    recordingResult.current = cameraRef.current.recordAsync().catch(() => {
+      setCameraError('cam.cameraError');
       recordingStarted.current = false;
       setRecordingReady(false);
       return undefined;
@@ -140,12 +141,12 @@ export default function App() {
 
   const startWorkout = useCallback(() => {
     if (!recordingStarted.current) {
-      Alert.alert('Caméra en préparation', 'Attends une seconde que la caméra soit prête.');
+      Alert.alert(t('cam.preparingTitle'), t('cam.preparingMessage'));
       return;
     }
     setCountdown(10);
     setScreen('countdown');
-  }, []);
+  }, [t]);
 
   useEffect(() => {
     if (screen !== 'countdown') return;
@@ -179,8 +180,8 @@ export default function App() {
     recordingStopped.current = false;
     finishRequested.current = false;
     recordingResult.current = null;
-    setSaveMessage('');
-    setCameraError('');
+    setSaveMessage(null);
+    setCameraError(null);
     setRecordingReady(false);
     setRemaining(timeCap);
     setScreen('setup');
@@ -196,32 +197,32 @@ export default function App() {
         brand="WOD CAM"
         version={APP_VERSION}
         bodyStyle={styles.setupBody}
-        action={<PrimaryButton title="CONTINUER" onPress={goToCamera} color={COLORS.green} />}
-        footerNote={<Text style={styles.footerNote}>La vidéo sera enregistrée dans Photos / Galerie.</Text>}
+        action={<PrimaryButton title={t('common.continue')} onPress={goToCamera} color={COLORS.green} />}
+        footerNote={<Text style={styles.footerNote}>{t('cam.videoNote')}</Text>}
       >
         <StatusBar style="light" />
         <View style={styles.setupContent}>
           <View style={styles.introBlock}>
-            <Text style={styles.title}>CONFIGURATION</Text>
+            <Text style={styles.title}>{t('common.configure')}</Text>
           </View>
 
           <Panel>
             <View style={styles.cardHeadingRow}>
               <View>
-                <Text style={styles.cardTitle}>Time cap</Text>
+                <Text style={styles.cardTitle}>{t('cam.timeCap')}</Text>
               </View>
             </View>
 
             <View style={styles.capDisplay}>
-              <StepButton direction="decrease" accessibilityLabel="Réduire le time cap de 30 secondes" onPress={() => adjustCap(-30)} />
+              <StepButton direction="decrease" accessibilityLabel={t('cam.reduce')} onPress={() => adjustCap(-30)} />
               <View style={styles.capTimeWrap}>
                 <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={styles.capTime}>{formatTime(timeCap)}</Text>
-                <Text style={styles.capUnit}>MIN : SEC</Text>
+                <Text style={styles.capUnit}>{t('cam.minSec')}</Text>
               </View>
-              <StepButton direction="increase" accessibilityLabel="Augmenter le time cap de 30 secondes" onPress={() => adjustCap(30)} />
+              <StepButton direction="increase" accessibilityLabel={t('cam.increase')} onPress={() => adjustCap(30)} />
             </View>
 
-            <Text style={styles.sectionLabel}>TEMPS COURANTS</Text>
+            <Text style={styles.sectionLabel}>{t('cam.presets')}</Text>
             <View style={styles.presetGrid}>
               {PRESETS.map((minutes) => {
                 const selected = timeCap === minutes * 60;
@@ -236,11 +237,11 @@ export default function App() {
           </Panel>
 
           <Panel style={styles.cameraChoiceRow}>
-            <Text style={styles.sectionLabel}>CAMÉRA</Text>
+            <Text style={styles.sectionLabel}>{t('common.camera')}</Text>
             <View style={styles.cameraChoiceButtons}>
               {([
-                ['back', 'ARRIÈRE'],
-                ['front', 'SELFIE'],
+                ['back', t('common.back')],
+                ['front', t('common.selfie')],
               ] as const).map(([side, label]) => (
                 <SelectionButton key={side} selected={facing === side} variant="raised" onPress={() => setFacing(side)}>
                   <Text style={[styles.cameraChoiceText, facing === side && styles.cameraChoiceTextSelected]}>{label}</Text>
@@ -249,7 +250,7 @@ export default function App() {
             </View>
           </Panel>
 
-          {cameraError ? <Text style={styles.errorText}>{cameraError}</Text> : null}
+          {cameraError ? <Text style={styles.errorText}>{t(cameraError)}</Text> : null}
         </View>
       </AppScreen>
     );
@@ -270,59 +271,59 @@ export default function App() {
           enableTorch={torch}
           mode="video"
           onCameraReady={startCameraRecording}
-          onMountError={(event) => setCameraError(event.message)}
+          onMountError={() => setCameraError('cam.cameraError')}
         />
         <View pointerEvents="none" style={styles.cameraScrim} />
 
         <SafeAreaView style={styles.cameraOverlay}>
           <View style={styles.cameraTopRow}>
-            <Pressable accessibilityLabel="Terminer la vidéo" onPress={leaveCamera} style={styles.cameraIconButton}><Text style={styles.cameraIconText}>×</Text></Pressable>
+            <Pressable accessibilityLabel={t('cam.finishVideo')} onPress={leaveCamera} style={styles.cameraIconButton}><Text style={styles.cameraIconText}>×</Text></Pressable>
             <View style={styles.recordingPill}>
               <View style={[styles.recordingDot, !recordingReady && styles.dotMuted]} />
-              <Text style={styles.recordingText}>{recordingReady ? 'REC  ·  PRÉSENTATION' : 'CAMÉRA'}</Text>
+              <Text style={styles.recordingText}>{recordingReady ? t('cam.recording') : t('common.camera')}</Text>
             </View>
-            <View style={styles.cameraFacingPill}><Text style={styles.cameraFacingText}>{facing === 'back' ? 'ARRIÈRE' : 'SELFIE'}</Text></View>
+            <View style={styles.cameraFacingPill}><Text style={styles.cameraFacingText}>{facing === 'back' ? t('common.back') : t('common.selfie')}</Text></View>
           </View>
 
-          {cameraError ? <View style={styles.cameraError}><Text style={styles.cameraErrorText}>{cameraError}</Text></View> : null}
+          {cameraError ? <View style={styles.cameraError}><Text style={styles.cameraErrorText}>{t(cameraError)}</Text></View> : null}
 
           {isCountdown || isWorkout ? (
             <View style={styles.timerOverlay}>
-              <Text style={[styles.phaseLabel, { color: phaseColor }]}>{isCountdown ? 'DÉCOMPTE DE DÉPART' : 'TIME CAP'}</Text>
+              <Text style={[styles.phaseLabel, { color: phaseColor }]}>{isCountdown ? t('cam.countdown') : 'TIME CAP'}</Text>
               <Text style={[styles.cameraTimer, { color: phaseColor }]}>{isCountdown ? `00:${countdown.toString().padStart(2, '0')}` : formatTime(remaining)}</Text>
-              <Text style={styles.timerHint}>{isCountdown ? 'PLACE-TOI · LE WOD DÉMARRE APRÈS 10 S' : 'EFFORT EN COURS'}</Text>
+              <Text style={styles.timerHint}>{isCountdown ? t('cam.countdownHint') : t('cam.inProgress')}</Text>
             </View>
           ) : (
             <View style={styles.framingGuide}>
-              <Text style={styles.framingEyebrow}>CADRE TON WOD</Text>
-              <Text style={styles.framingTitle}>Athlète. Matériel. Espace de travail.</Text>
-              <Text style={styles.framingCopy}>Présente-toi et vérifie que tout le matériel est visible.</Text>
+              <Text style={styles.framingEyebrow}>{t('cam.frame')}</Text>
+              <Text style={styles.framingTitle}>{t('cam.frameTitle')}</Text>
+              <Text style={styles.framingCopy}>{t('cam.frameCopy')}</Text>
             </View>
           )}
 
           <View style={styles.cameraBottom}>
             {isWorkout ? (
               <View style={styles.bottomTimerRow}>
-                <View><Text style={styles.bottomCaption}>TEMPS RESTANT</Text><Text style={styles.bottomTime}>{formatTime(remaining)}</Text></View>
-                <Pressable onPress={stopRecording} style={styles.stopButton}><View style={styles.stopSquare} /></Pressable>
+                <View><Text style={styles.bottomCaption}>{t('cam.remaining')}</Text><Text style={styles.bottomTime}>{formatTime(remaining)}</Text></View>
+                <Pressable accessibilityRole="button" accessibilityLabel={t('cam.finishVideo')} onPress={stopRecording} style={styles.stopButton}><View style={styles.stopSquare} /></Pressable>
               </View>
             ) : isCountdown ? (
               <View style={styles.countdownHintBox}>
-                <Text style={styles.countdownHintTitle}>DÉPART DANS {countdown} S</Text>
-                <Text style={styles.countdownHintCopy}>La vidéo continue. Prends ta position.</Text>
+                <Text style={styles.countdownHintTitle}>{t('cam.startIn', { seconds: countdown })}</Text>
+                <Text style={styles.countdownHintCopy}>{t('cam.videoContinues')}</Text>
               </View>
             ) : (
               <>
                 <View style={styles.capSummary}>
                   <View>
-                    <Text style={styles.bottomCaption}>TIME CAP CONFIGURÉ</Text>
+                    <Text style={styles.bottomCaption}>{t('cam.configured')}</Text>
                     <Text style={styles.capSummaryTime}>{formatTime(timeCap)}</Text>
                   </View>
-                  <Pressable onPress={leaveCamera}><Text style={styles.editCap}>TERMINER</Text></Pressable>
+                  <Pressable onPress={leaveCamera}><Text style={styles.editCap}>{t('common.finish')}</Text></Pressable>
                 </View>
-                <PrimaryButton title={recordingReady ? 'DÉPART  ·  10 S' : 'PRÉPARATION…'} onPress={startWorkout} color={COLORS.orange} disabled={!recordingReady} />
+                <PrimaryButton title={recordingReady ? t('cam.start') : t('cam.preparing')} onPress={startWorkout} color={COLORS.orange} disabled={!recordingReady} />
                 <Pressable onPress={() => setTorch((value) => !value)} style={styles.torchButton}>
-                  <Text style={styles.torchText}>{torch ? 'ÉCLAIRAGE ACTIVÉ' : 'ACTIVER LA LAMPE'}</Text>
+                  <Text style={styles.torchText}>{torch ? t('cam.torchOn') : t('cam.torchOff')}</Text>
                 </Pressable>
               </>
             )}
@@ -339,9 +340,9 @@ export default function App() {
         <View style={styles.doneContent}>
           <AppHeader />
           <View style={[styles.doneBadge, { borderColor: COLORS.orange }]}><Text style={styles.doneIcon}>✓</Text></View>
-          <Text style={styles.doneEyebrow}>WOD TERMINÉ</Text>
-          <Text style={styles.doneTitle}>On sauvegarde{ '\n' }ta vidéo.</Text>
-          <Text style={styles.bodyCopy}>Encore un instant, elle arrive dans ta galerie.</Text>
+          <Text style={styles.doneEyebrow}>{t('cam.workoutDone')}</Text>
+          <Text style={styles.doneTitle}>{t('cam.savingTitle')}</Text>
+          <Text style={styles.bodyCopy}>{t('cam.savingCopy')}</Text>
         </View>
       </SafeAreaView>
     );
@@ -353,15 +354,15 @@ export default function App() {
       <View style={styles.doneContent}>
         <AppHeader />
         <View style={[styles.doneBadge, { borderColor: COLORS.orange }]}><Text style={styles.doneIcon}>✓</Text></View>
-        <Text style={styles.doneEyebrow}>WOD TERMINÉ</Text>
-        <Text style={styles.doneTitle}>Bien joué.{ '\n' }C’est dans la boîte.</Text>
+        <Text style={styles.doneEyebrow}>{t('cam.workoutDone')}</Text>
+        <Text style={styles.doneTitle}>{t('cam.doneTitle')}</Text>
         <View style={styles.resultCard}>
           <Text style={styles.sectionLabel}>TIME CAP</Text>
           <Text style={styles.resultTime}>{formatTime(timeCap)}</Text>
-          <Text style={styles.resultMessage}>{saveMessage}</Text>
+          <Text style={styles.resultMessage}>{saveMessage ? t(saveMessage) : ''}</Text>
         </View>
-        <PrimaryButton title="NOUVEAU WOD" onPress={reset} color={COLORS.orange} />
-        <Text style={styles.footerNote}>WOD CAM  ·  FILMÉ DEPUIS LE PREMIER MOT</Text>
+        <PrimaryButton title={t('cam.new')} onPress={reset} color={COLORS.orange} />
+        <Text style={styles.footerNote}>{t('cam.tagline')}</Text>
       </View>
     </SafeAreaView>
   );

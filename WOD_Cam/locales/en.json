@@ -1,0 +1,11 @@
+{
+  "ios": {
+    "NSCameraUsageDescription": "WOD Cam needs camera access to film your WOD.",
+    "NSMicrophoneUsageDescription": "WOD Cam needs microphone access to record your WOD audio.",
+    "NSPhotoLibraryUsageDescription": "WOD Cam needs access to save your WOD video to your gallery.",
+    "NSPhotoLibraryAddUsageDescription": "WOD Cam needs access to save your WOD video to your gallery."
+  },
+  "android": {
+    "app_name": "WOD Cam"
+  }
+}

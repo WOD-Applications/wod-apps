@@ -1,0 +1,11 @@
+{
+  "ios": {
+    "NSCameraUsageDescription": "WOD Cam a besoin de la caméra pour filmer votre WOD.",
+    "NSMicrophoneUsageDescription": "WOD Cam a besoin du micro pour enregistrer le son du WOD.",
+    "NSPhotoLibraryUsageDescription": "WOD Cam peut enregistrer la vidéo de votre WOD dans votre galerie.",
+    "NSPhotoLibraryAddUsageDescription": "WOD Cam peut enregistrer la vidéo de votre WOD dans votre galerie."
+  },
+  "android": {
+    "app_name": "WOD Cam"
+  }
+}
