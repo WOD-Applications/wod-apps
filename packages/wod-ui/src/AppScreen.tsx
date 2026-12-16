@@ -1,5 +1,6 @@
 import React, { ReactNode } from 'react';
-import { Linking, Pressable, SafeAreaView, StyleProp, StyleSheet, Text, View, ViewStyle } from 'react-native';
+import { Linking, Pressable, StyleProp, StyleSheet, Text, View, ViewStyle } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { AppBrand } from './AppBrand';
 import { COLORS } from './tokens';
 

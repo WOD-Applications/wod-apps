@@ -1,4 +1,5 @@
 import { StatusBar } from 'expo-status-bar';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { ActionButton, AppBrand, AppScreen, COLORS, formatDuration, Panel, SelectionButton, StepButton } from '@wod/ui';
 import { useKeepAwake } from 'expo-keep-awake';
 import { setAudioModeAsync, useAudioPlayer } from 'expo-audio';
@@ -279,7 +280,7 @@ export default function App() {
   );
 
   return (
-    <View style={styles.root}>
+    <SafeAreaView style={styles.root}>
       <StatusBar style="light" />
       {screen === 'timer' && <KeepAwakeWhileTimerRuns />}
       {header}
@@ -351,7 +352,7 @@ export default function App() {
           </View>
         </View>
       )}
-    </View>
+    </SafeAreaView>
   );
 }
 

@@ -133,3 +133,5 @@ Une demande liée au fonctionnement propre d’une app reste dans cette app, sau
 Cette charte sert de référence commune aux deux conversations. Elle décrit la direction visuelle ; les écrans spécifiques gardent la priorité fonctionnelle propre à chaque application.
 
 Les éléments graphiques et utilitaires réellement communs sont regroupés dans `packages/wod-ui/` : les couleurs dans `src/tokens.ts`, la marque, le squelette d’écran, les boutons d’action et de réglage +/−, les cartes, les boutons de sélection et le formatage de durée. Les sélections peuvent être teintées, pleines ou surélevées selon leur usage. Le grand chronomètre et la prévisualisation caméra restent propres à leurs applications. Toute modification d’un élément partagé doit être faite dans ce package pour qu’elle soit reprise par WOD Cam et WOD Timer.
+
+Les zones sûres sont gérées par `react-native-safe-area-context` à la racine des deux applications. Les écrans et la caméra respectent les marges du système pour préserver la visibilité des commandes.
