@@ -11,6 +11,9 @@ Les changements importants de WOD Cam sont consignés ici, par version.
 - Boutons de réglage, sélections et cartes partagés avec WOD Timer.
 - Gestion des zones sûres avec `react-native-safe-area-context`, y compris sur la prévisualisation caméra.
 
+### Technique
+- Ajout des contrôles ESLint, TypeScript et des tests unitaires dans GitHub Actions.
+
 ## [0.1.0]
 
 ### Ajouté

@@ -1,6 +1,7 @@
 import { CameraView, useCameraPermissions, useMicrophonePermissions } from 'expo-camera';
 import { ActionButton as PrimaryButton, AppBrand, AppScreen, COLORS, formatDuration, Panel, SelectionButton, StepButton, useTranslations, type MessageKey } from '@wod/ui';
 import Constants from 'expo-constants';
+import { finalizeRecording } from './src/finalizeRecording';
 import { useKeepAwake } from 'expo-keep-awake';
 import * as MediaLibrary from 'expo-media-library/legacy';
 import { StatusBar } from 'expo-status-bar';
@@ -89,19 +90,12 @@ export default function App() {
     if (finishRequested.current) return;
     finishRequested.current = true;
     setScreen('saving');
-    try {
-      const result = await recordingResult.current;
-      if (!result?.uri) throw new Error('Video unavailable');
-      const permissionResult = await MediaLibrary.requestPermissionsAsync(true, ['video']);
-      if (!permissionResult.granted) {
-        setSaveMessage('cam.galleryDenied');
-      } else {
-        await MediaLibrary.saveToLibraryAsync(result.uri);
-        setSaveMessage('cam.saved');
-      }
-    } catch {
-      setSaveMessage('cam.saveError');
-    }
+    const status = await finalizeRecording({
+      recording: recordingResult.current,
+      requestGalleryPermission: () => MediaLibrary.requestPermissionsAsync(true, ['video']),
+      saveToGallery: (uri) => MediaLibrary.saveToLibraryAsync(uri),
+    });
+    setSaveMessage((`cam.${status}`) as const);
     setScreen('done');
   }, []);
 

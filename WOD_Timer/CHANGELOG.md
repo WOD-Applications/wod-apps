@@ -16,6 +16,9 @@ Les changements importants de WOD Timer sont consignés ici, par version.
 - Boutons de réglage, sélections et cartes partagés avec WOD Cam.
 - Gestion des zones sûres avec `react-native-safe-area-context`.
 
+### Technique
+- Ajout des contrôles ESLint, TypeScript et des tests unitaires dans GitHub Actions.
+
 ## [0.1.0]
 
 ### Ajouté

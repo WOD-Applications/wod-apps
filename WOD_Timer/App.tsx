@@ -20,6 +20,10 @@ type Preset = 'tabata' | 'emom' | 'custom';
 const APP_VERSION = Constants.expoConfig?.version ?? '1.0.0';
 const READY_COUNTDOWN_SECONDS = 10;
 
+function playCue(player: ReturnType<typeof useAudioPlayer>) {
+  void player.seekTo(0).then(() => player.play()).catch(() => undefined);
+}
+
 function KeepAwakeWhileTimerRuns() {
   useKeepAwake();
   return null;
@@ -105,9 +109,6 @@ export default function App() {
   const totalDuration = getWorkoutDuration(effortSeconds, restSeconds, totalRounds, includeFinalRest);
   const phaseTint = phase === 'start' ? COLORS.orange : phase === 'rest' ? COLORS.blue : COLORS.green;
 
-  function playCue(player: typeof countdownPlayer) {
-    void player.seekTo(0).then(() => player.play()).catch(() => undefined);
-  }
 
   function resetWorkout() {
     phaseRef.current = 'start';
