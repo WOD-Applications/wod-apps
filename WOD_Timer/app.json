@@ -37,7 +37,8 @@
           ],
           "supportsRTL": false
         }
-      ]
+      ],
+      "expo-router"
     ],
     "locales": {
       "en": "./locales/en.json",

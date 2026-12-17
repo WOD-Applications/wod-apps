@@ -38,3 +38,7 @@ Le fichier `package-lock.json` à la racine est le verrou commun des dépendance
 ## Contrôles de qualité
 
 Exécuter `npm run check` avant chaque commit de fonctionnalité. Voir le [guide des contrôles](docs/CONTROLES_QUALITE.md).
+
+## Architecture
+
+Voir le [guide de navigation et des écrans](docs/ARCHITECTURE.md).

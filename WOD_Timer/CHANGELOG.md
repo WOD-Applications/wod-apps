@@ -17,6 +17,8 @@ Les changements importants de WOD Timer sont consignés ici, par version.
 - Gestion des zones sûres avec `react-native-safe-area-context`.
 
 ### Technique
+- Séparation des écrans et de la logique métier.
+- Navigation migrée vers Expo Router.
 - Ajout des contrôles ESLint, TypeScript et des tests unitaires dans GitHub Actions.
 
 ## [0.1.0]
