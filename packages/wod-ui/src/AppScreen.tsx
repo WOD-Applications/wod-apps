@@ -2,7 +2,7 @@ import React, { ReactNode } from 'react';
 import { Linking, Pressable, StyleProp, StyleSheet, Text, View, ViewStyle } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslations } from './LocaleProvider';
-import { AppBrand } from './AppBrand';
+import { ScreenHeader } from './ScreenHeader';
 import { COLORS } from './tokens';
 
 type AppScreenProps = {
@@ -20,9 +20,7 @@ export function AppScreen({ brand, version, action, footerNote, children, bodySt
   const t = useTranslations();
   return (
     <SafeAreaView style={styles.root}>
-      <View style={[styles.header, compact && styles.headerCompact]}>
-        <AppBrand name={brand} />
-      </View>
+      <ScreenHeader name={brand} compact={compact} />
       <View style={[styles.body, bodyStyle]}>{children}</View>
       {!hideActionSlot && <View style={[styles.actionSlot, compact && styles.actionSlotCompact]}>{action}</View>}
       <View style={[styles.noteSlot, compact && styles.noteSlotCompact]}>{footerNote}</View>
@@ -45,8 +43,6 @@ export function AppScreen({ brand, version, action, footerNote, children, bodySt
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: COLORS.background },
-  header: { height: 92, alignItems: 'center', justifyContent: 'center' },
-  headerCompact: { height: 54 },
   body: { flex: 1, paddingHorizontal: 24 },
   actionSlot: { height: 70, paddingHorizontal: 24, justifyContent: 'center' },
   actionSlotCompact: { height: 60 },

@@ -8,6 +8,14 @@ Le contrôleur dans `src/workoutContext.tsx` gère les réglages, les phases, le
 
 Les transitions utilisent le remplacement de route pour éviter de revenir à une ancienne séance avec le bouton retour. Le résultat permet de relancer une séance ou de revenir aux réglages.
 
+### Chronométrage
+
+Le moteur pur `src/workoutClock.ts` calcule les échéances en millisecondes à partir d’une horloge monotone. Sur iOS et Android, cette horloge inclut la veille de l’appareil. Sur le Web, `performance.now()` dépend du comportement du navigateur pendant la veille.
+
+La pause conserve le temps restant avec sa précision sous la seconde. La reprise établit une nouvelle échéance. Après un retard ou un retour au premier plan, le moteur avance jusqu’à la phase en cours ou termine la séance. Une fermeture forcée du processus réinitialise la séance.
+
+Le module natif `modules/wod-clock` nécessite une nouvelle compilation de l’application après modification. Il n’est pas disponible dans Expo Go. Les tests simulent les retards et la veille. Une vérification de veille réelle reste à effectuer sur appareil.
+
 ## WOD Cam
 
 Le parcours caméra dépend de la durée de vie de l’enregistrement. `App.tsx` choisit l’écran à afficher et `src/useRecordingController.ts` coordonne les permissions, le décompte et la sauvegarde. Les vues de configuration, caméra et résultat sont dans `src/screens/`. La caméra reste montée pendant le passage du décompte à l’effort.

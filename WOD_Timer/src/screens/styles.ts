@@ -2,8 +2,7 @@ import { StyleSheet } from 'react-native';
 import { COLORS } from '@wod/ui';
 
 export const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: COLORS.background, paddingTop: 16 },
-  header: { height: 54, paddingHorizontal: 24, flexDirection: 'row', alignItems: 'center' },
+  root: { flex: 1, backgroundColor: COLORS.background },
   page: { flexGrow: 1, paddingHorizontal: 24, paddingTop: 18, paddingBottom: 24, justifyContent: 'center', gap: 20 },
   configShellBody: { paddingHorizontal: 0 },
   configLayout: { flex: 1, paddingHorizontal: 24, paddingVertical: 16, justifyContent: 'flex-start', gap: 24 },

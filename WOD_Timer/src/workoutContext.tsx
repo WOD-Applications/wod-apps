@@ -1,74 +1,79 @@
-import React, { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
+import { AppState } from 'react-native';
 import { useAudioPlayer, setAudioModeAsync } from 'expo-audio';
 import { COLORS } from '@wod/ui';
-import { getNextPhase, getWorkoutDuration, type Phase } from './workoutTiming';
+import { getWorkoutDuration, type Phase } from './workoutTiming';
+import { monotonicNow } from './monotonicClock';
+import { advanceClock, pauseClock, resumeClock, secondsRemaining, startClock, PREPARATION_MS, type WorkoutClock } from './workoutClock';
 
 type Preset = 'tabata' | 'emom' | 'custom';
 type SessionStatus = 'idle' | 'running' | 'done';
-const READY_COUNTDOWN_SECONDS = 10;
+type ClockView = { status: SessionStatus; phase: Phase; round: number; secondsLeft: number; paused: boolean };
+const INITIAL_VIEW: ClockView = { status: 'idle', phase: 'start', round: 1, secondsLeft: PREPARATION_MS / 1000, paused: false };
 
 function playCue(player: ReturnType<typeof useAudioPlayer>) {
   void player.seekTo(0).then(() => player.play()).catch(() => undefined);
 }
 
 function useWorkoutController() {
-  const [status, setStatus] = useState<SessionStatus>('idle');
   const [effortSeconds, setEffortSeconds] = useState(20);
   const [restSeconds, setRestSeconds] = useState(10);
   const [totalRounds, setTotalRounds] = useState(8);
   const [preset, setPreset] = useState<Preset>('tabata');
-  const [round, setRound] = useState(1);
-  const [phase, setPhase] = useState<Phase>('start');
-  const [secondsLeft, setSecondsLeft] = useState(READY_COUNTDOWN_SECONDS);
-  const [paused, setPaused] = useState(false);
+  const [view, setView] = useState<ClockView>(INITIAL_VIEW);
+  const clockRef = useRef<WorkoutClock | null>(null);
+  const lastCountdownSignal = useRef('');
   const countdownPlayer = useAudioPlayer(require('../assets/countdown-beep.wav'));
   const phasePlayer = useAudioPlayer(require('../assets/phase-beep.wav'));
-  const lastCountdownSignal = useRef('');
-  const phaseRef = useRef<Phase>('start');
-  const roundRef = useRef(1);
-  const phaseDeadlineMs = useRef<number | null>(null);
-  const pausedRemainingMs = useRef<number | null>(null);
 
   const includeFinalRest = preset === 'tabata';
   const totalDuration = getWorkoutDuration(effortSeconds, restSeconds, totalRounds, includeFinalRest);
+  const { status, phase, round, secondsLeft, paused } = view;
   const phaseTint = phase === 'start' ? COLORS.orange : phase === 'rest' ? COLORS.blue : COLORS.green;
 
+  const publishClock = useCallback((clock: WorkoutClock, nowMs: number) => {
+    clockRef.current = clock;
+    const next: ClockView = {
+      status: clock.status === 'done' ? 'done' : 'running',
+      phase: clock.phase,
+      round: clock.round,
+      secondsLeft: secondsRemaining(clock, nowMs),
+      paused: clock.status === 'paused',
+    };
+    setView((previous) =>
+      previous.status === next.status && previous.phase === next.phase &&
+      previous.round === next.round && previous.secondsLeft === next.secondsLeft &&
+      previous.paused === next.paused ? previous : next
+    );
+  }, []);
+
   function resetSession() {
-    phaseRef.current = 'start';
-    roundRef.current = 1;
-    phaseDeadlineMs.current = null;
-    pausedRemainingMs.current = null;
+    clockRef.current = null;
     lastCountdownSignal.current = '';
-    setRound(1);
-    setPhase('start');
-    setSecondsLeft(READY_COUNTDOWN_SECONDS);
-    setPaused(false);
-    setStatus('idle');
+    setView(INITIAL_VIEW);
   }
 
   function startWorkout() {
-    resetSession();
-    phaseDeadlineMs.current = Date.now() + READY_COUNTDOWN_SECONDS * 1000;
-    setStatus('running');
+    lastCountdownSignal.current = '';
+    const nowMs = monotonicNow();
+    publishClock(startClock(nowMs), nowMs);
   }
 
   function finishWorkout() {
-    phaseDeadlineMs.current = null;
-    pausedRemainingMs.current = null;
-    setPaused(false);
-    setStatus('done');
+    const current = clockRef.current;
+    if (!current) return;
+    publishClock({ status: 'done', phase: current.phase, round: current.round }, monotonicNow());
   }
 
   function togglePaused() {
-    if (!paused) {
-      const deadline = phaseDeadlineMs.current;
-      pausedRemainingMs.current = deadline === null ? 0 : Math.max(0, deadline - Date.now());
-      setPaused(true);
-      return;
-    }
-    phaseDeadlineMs.current = Date.now() + (pausedRemainingMs.current ?? secondsLeft * 1000);
-    pausedRemainingMs.current = null;
-    setPaused(false);
+    const current = clockRef.current;
+    if (!current || current.status === 'done') return;
+    const nowMs = monotonicNow();
+    const settings = { effortSeconds, restSeconds, totalRounds, includeFinalRest };
+    const next = current.status === 'paused'
+      ? resumeClock(current, nowMs)
+      : pauseClock(current, nowMs, settings);
+    publishClock(next, nowMs);
   }
 
   function applyPreset(nextPreset: Exclude<Preset, 'custom'>) {
@@ -98,40 +103,27 @@ function useWorkoutController() {
 
   useEffect(() => {
     if (status !== 'running' || paused) return;
-    const timer = setInterval(() => {
-      let deadline = phaseDeadlineMs.current;
-      if (deadline === null) return;
-      const now = Date.now();
-      let currentPhase = phaseRef.current;
-      let currentRound = roundRef.current;
-      let phaseChanged = false;
-      while (deadline <= now) {
-        const next = getNextPhase(currentPhase, currentRound, effortSeconds, restSeconds, totalRounds, includeFinalRest);
-        if (!next) {
-          phaseDeadlineMs.current = null;
-          pausedRemainingMs.current = null;
-          setPaused(false);
-          setStatus('done');
-          return;
-        }
-        currentPhase = next.phase;
-        currentRound = next.round;
-        deadline += next.durationSeconds * 1000;
-        phaseChanged = true;
-      }
-      if (phaseChanged) {
-        phaseRef.current = currentPhase;
-        roundRef.current = currentRound;
-        setPhase(currentPhase);
-        setRound(currentRound);
+    const settings = { effortSeconds, restSeconds, totalRounds, includeFinalRest };
+    const tick = () => {
+      const current = clockRef.current;
+      if (!current || current.status !== 'running') return;
+      const nowMs = monotonicNow();
+      const next = advanceClock(current, nowMs, settings);
+      if (next.status === 'running' && (next.phase !== current.phase || next.round !== current.round)) {
         playCue(phasePlayer);
       }
-      phaseDeadlineMs.current = deadline;
-      const nextSecondsLeft = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
-      setSecondsLeft((current) => current === nextSecondsLeft ? current : nextSecondsLeft);
-    }, 100);
-    return () => clearInterval(timer);
-  }, [status, paused, effortSeconds, restSeconds, totalRounds, includeFinalRest, phasePlayer]);
+      publishClock(next, nowMs);
+    };
+    tick();
+    const timer = setInterval(tick, 100);
+    const subscription = AppState.addEventListener('change', (state) => {
+      if (state === 'active') tick();
+    });
+    return () => {
+      clearInterval(timer);
+      subscription.remove();
+    };
+  }, [status, paused, effortSeconds, restSeconds, totalRounds, includeFinalRest, phasePlayer, publishClock]);
 
   return {
     status, effortSeconds, restSeconds, totalRounds, preset, round, phase, secondsLeft,

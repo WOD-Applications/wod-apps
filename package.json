@@ -13,7 +13,7 @@
     "android:timer": "npm run android --workspace=wod-timer",
     "ios:cam": "npm run ios --workspace=wod-cam",
     "ios:timer": "npm run ios --workspace=wod-timer",
-    "lint": "eslint WOD_Cam/App.tsx WOD_Cam/index.ts WOD_Cam/src WOD_Cam/tests WOD_Timer/src WOD_Timer/tests packages/wod-ui/src packages/wod-ui/tests --max-warnings 0",
+    "lint": "eslint WOD_Cam/App.tsx WOD_Cam/index.ts WOD_Cam/src WOD_Cam/tests WOD_Timer/src WOD_Timer/modules/wod-clock/src WOD_Timer/tests packages/wod-ui/src packages/wod-ui/tests --max-warnings 0",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "test": "node --test WOD_Timer/tests/*.test.mjs WOD_Cam/tests/*.test.mjs packages/wod-ui/tests/*.test.mjs",
     "check": "npm run lint && npm run typecheck && npm test"

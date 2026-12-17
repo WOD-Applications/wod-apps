@@ -2,8 +2,8 @@ import React from 'react';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useKeepAwake } from 'expo-keep-awake';
-import { AppBrand } from '@wod/ui';
-import { View } from 'react-native';
+import { ScreenHeader } from '@wod/ui';
+import { useWindowDimensions } from 'react-native';
 import { styles } from './styles';
 
 function KeepAwake() {
@@ -12,11 +12,12 @@ function KeepAwake() {
 }
 
 export function ScreenFrame({ children, keepAwake = false }: { children: React.ReactNode; keepAwake?: boolean }) {
+  const { width, height } = useWindowDimensions();
   return (
     <SafeAreaView style={styles.root}>
       <StatusBar style="light" />
       {keepAwake && <KeepAwake />}
-      <View style={styles.header}><AppBrand name="WOD TIMER" /></View>
+      <ScreenHeader name="WOD TIMER" compact={width > height} />
       {children}
     </SafeAreaView>
   );

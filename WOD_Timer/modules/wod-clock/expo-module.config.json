@@ -1,0 +1,9 @@
+{
+  "platforms": ["apple", "android"],
+  "apple": {
+    "modules": ["WodClockModule"]
+  },
+  "android": {
+    "modules": ["expo.modules.wodclock.WodClockModule"]
+  }
+}

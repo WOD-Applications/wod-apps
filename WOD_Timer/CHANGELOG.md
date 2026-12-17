@@ -8,6 +8,7 @@ Les changements importants de WOD Timer sont consignés ici, par version.
 - Interface en français et en anglais selon la langue du téléphone, avec l’anglais par défaut.
 
 ### Corrigé
+- Centrage du titre WOD Timer sur tous les écrans avec un en-tête partagé.
 - Durée du Tabata fixée à 4 minutes, avec le dernier repos.
 - Durée de l’EMOM fixée à 10 minutes.
 - Décompte de préparation de 10 secondes séparé de la durée du WOD.
@@ -19,6 +20,7 @@ Les changements importants de WOD Timer sont consignés ici, par version.
 ### Technique
 - Séparation des écrans et de la logique métier.
 - Navigation migrée vers Expo Router.
+- Chronométrage monotone sur iOS et Android, avec rattrapage après suspension et tests des transitions, de la pause et de la reprise.
 - Ajout des contrôles ESLint, TypeScript et des tests unitaires dans GitHub Actions.
 
 ## [0.1.0]
